@@ -107,3 +107,84 @@ main 分支为项目入口，用来说明项目定位、范围和后续规划。
 
 ## 贡献
 欢迎通过 Issue 和 Pull Request 参与改进。
+
+## 当前实现（MVP 已落地）
+
+下面这版是一个可运行的最小闭环，目标是先把骨架跑通，并尽量贴近 `yxAgent` 的分层方式。
+
+### 目录结构（贴近 `yxAgent`）
+
+```text
+ChatMate/
+├── main.py
+├── application/
+│   ├── controller/
+│   │   ├── main.py
+│   │   └── chat.py
+│   └── logic/
+│       └── chat/
+│           ├── api.py
+│           └── api_impl.py
+├── agent/
+│   ├── runtime/
+│   │   └── provider/
+│   │       ├── base.py
+│   │       ├── factory.py
+│   │       ├── mock_provider.py
+│   │       └── openai_provider.py
+│   └── workflow/
+│       ├── api.py
+│       └── coach_workflow.py
+├── conf/
+│   ├── app.py
+│   ├── prompt.py
+│   └── prompts.yaml
+├── dao/
+│   └── session_dao.py
+├── entity/
+│   ├── param.py
+│   ├── response.py
+│   └── model/
+│       ├── chat_message.py
+│       └── progress.py
+├── requirements.txt
+└── .gitignore
+```
+
+### 已实现能力
+
+- `FastAPI` Core API：`/v1/chat/completions`（SSE 流式返回）
+- `Agent Provider` 抽象：`mock`（默认）+ `openai`（可切换）
+- `Teaching Engine` 最小闭环：`start/repeat/shadow/review`
+- `Data Layer` 最小可用：SQLite 持久化会话与进度
+- 进度接口：`/v1/sessions/{session_id}/summary`
+
+### 快速启动
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+```
+
+### 示例请求
+
+```bash
+curl -N -X POST 'http://127.0.0.1:8000/v1/chat/completions' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "session_id": "demo-session-1",
+    "user_name": "ljh",
+    "input": "I want to introduce myself in English.",
+    "action": "start"
+  }'
+```
+
+### 环境变量（可选）
+
+- `AGENT_PROVIDER=mock|openai`（默认 `mock`）
+- `OPENAI_API_KEY=...`
+- `OPENAI_BASE_URL=https://api.openai.com/v1`
+- `OPENAI_MODEL=gpt-4o-mini`
+- `DB_PATH=chatmate.db`
