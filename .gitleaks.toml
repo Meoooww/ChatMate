@@ -1,0 +1,12 @@
+# Extend gitleaks' default rules; do not replace them.
+[extend]
+useDefault = true
+
+# Add repo-specific secret formats here as [[rules]] entries, e.g. a
+# broker/HA/Pushover token shape unique to this project. Keep real
+# secret values out of this file.
+#
+# [[rules]]
+# id = "my-service-token"
+# description = "My service token"
+# regex = '''...'''

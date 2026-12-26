@@ -1,0 +1,9 @@
+#!/bin/sh
+# Block commits that contain secrets (gitleaks, staged changes only).
+# Fail closed: if gitleaks is missing, block and say how to install it.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks not found. Install it first: brew install gitleaks" >&2
+  echo "pre-commit: commit blocked (secret scan cannot run)." >&2
+  exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --verbose --no-banner

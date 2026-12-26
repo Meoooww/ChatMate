@@ -1,0 +1,14 @@
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+credentials*
+*secret*
+!.gitleaks.toml
+
+# Local
+.DS_Store

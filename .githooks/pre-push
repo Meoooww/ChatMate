@@ -1,0 +1,28 @@
+#!/bin/sh
+# Block pushes whose outbound commits contain secrets (gitleaks).
+# Catches commits made with --no-verify. Fail closed if gitleaks is missing.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-push: gitleaks not found. Install it first: brew install gitleaks" >&2
+  echo "pre-push: push blocked (secret scan cannot run)." >&2
+  exit 1
+fi
+
+z40=0000000000000000000000000000000000000000
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # Deleting a remote branch: nothing to scan.
+  if [ "$local_sha" = "$z40" ]; then
+    continue
+  fi
+  if [ "$remote_sha" = "$z40" ]; then
+    # New branch: scan commits not on any remote branch.
+    range="$local_sha --not --remotes"
+  else
+    range="$remote_sha..$local_sha"
+  fi
+  # shellcheck disable=SC2086
+  if ! gitleaks git . --redact --verbose --no-banner --log-opts="$range"; then
+    status=1
+  fi
+done
+exit $status
